@@ -10,14 +10,36 @@ const hasClass = (node, name) => node.attribs?.class?.split(/\s+/u).includes(nam
 const overlaps = (a, b) => a.start < b.end && b.start < a.end;
 
 function createGlobalRenderer({ root = ROOT, lexicon = load(root), exceptions = loadExceptions(root) } = {}) {
-  const books = new Map(), records = new Map(), terms = new Map(), coverage = new Map(), ambiguities = new Map();
+  const records = new Map(), terms = new Map(), coverage = new Map(), ambiguities = new Map();
+  let cachedBook = null, cachedVerses = new Map();
   function source(book, chapter, verse) {
-    if (!books.has(book)) {
+    if (cachedBook !== book) {
+      cachedBook = book;
+      cachedVerses = new Map();
       const file = path.join(root, 'src/interlinear/nt', book.toUpperCase() + '.json');
-      books.set(book, fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : []);
+      if (fs.existsSync(file)) {
+        const sourceBook = JSON.parse(fs.readFileSync(file, 'utf8'));
+        for (const sourceChapter of sourceBook) {
+          const chapterNumber = Number(sourceChapter.chapter);
+          if (cachedVerses.has(chapterNumber)) continue;
+
+          const chapterVerses = new Map();
+          for (const pericope of sourceChapter.pericopes) {
+            for (const sourceVerse of pericope.verses) {
+              const verseNumber = Number(sourceVerse.verse);
+              if (!chapterVerses.has(verseNumber)) {
+                chapterVerses.set(
+                  verseNumber,
+                  sourceVerse.tokens.map(token => token.lemma),
+                );
+              }
+            }
+          }
+          cachedVerses.set(chapterNumber, chapterVerses);
+        }
+      }
     }
-    const item = books.get(book).find(item => Number(item.chapter) === chapter)?.pericopes.flatMap(item => item.verses).find(item => Number(item.verse) === verse);
-    return item?.tokens.map(token => token.lemma);
+    return cachedVerses.get(chapter)?.get(verse);
   }
   function dataFor(candidate, index) {
     // Candidate keys are exact dictionary references; never choose the first
