@@ -53,7 +53,10 @@ Segunda perícope
         self.assertEqual(chapters[9][0].paragraphs[0][0].text, "Segundo capítulo.")
 
     def test_requires_separator_before_next_pericope_title(self):
-        with self.assertRaisesRegex(ValueError, "separe as pericopes"):
+        with self.assertRaisesRegex(
+            ValueError,
+            r"Linha 3, capitulo 1, pericope 'Primeira perícope'.*separe as pericopes",
+        ):
             parse_source("Primeira perícope\n1 Texto.\nSegunda perícope\n2 Texto.", 1)
 
     def test_rejects_missing_verse_number_or_chapter(self):
