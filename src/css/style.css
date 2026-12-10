@@ -358,7 +358,7 @@ select.drop {
 		position: absolute;
 		top: 120%;
 		right: 0;
-		width: 160px;
+		width: 180px;
 		padding: 12px;
 		background-color: var(--flatBgColor);
 		border-radius: 6px;
@@ -369,7 +369,7 @@ select.drop {
 		&.open {
 			display: flex;
 			flex-direction: column;
-			gap: 6px;
+			gap: 8px;
 		}
 
 		& input {
@@ -378,6 +378,12 @@ select.drop {
 		}
 
 		& label { vertical-align: middle; }
+
+		& hr {
+			border-top: solid 1px #ccc;
+			background: transparent;
+			width: 100%;
+		}
 	}
 }
 
@@ -1572,65 +1578,73 @@ aside.side-drawer {
 }
 
 /* 
- * Original grego no texto da Bíblia
+ * Alinhamento Lexical: Original grego no texto da Bíblia
  */
-.bible-original { cursor: help; }
+ .show_lexical-alignment {
+	& .bible-original { cursor: help; }
 
-.bible-original:hover, 
-.bible-original:focus-visible, 
-.bible-original.is-open {
-	background-color: var(--activeBtnBg);
+	& .bible-original:hover, 
+	& .bible-original:focus-visible, 
+	& .bible-original.is-open {
+		background-color: var(--activeBtnBg);
+	}
+
+	& .bible-original:focus-visible { 
+		outline: 2px solid currentColor; 
+		outline-offset: 2px; 
+	}
+	& .bible-original-content {
+		position: fixed;
+		z-index: 10000;
+		box-sizing: border-box;
+		width: max-content;
+		max-width: min(26rem, calc(100vw - 16px));
+		max-height: calc(100vh - 16px);
+		overflow: auto;
+		padding: .75rem 1rem;
+		border: 1px solid var(--inputBorder);
+		border-radius: .35rem;
+		background: var(--flatBgColor);
+		color: var(--brandTextColor);
+		box-shadow: 0 0 9px var(--shadowColor);
+		font: normal 1rem/1.5 Georgia, serif;
+		white-space: pre-line;
+		text-align: left;
+		text-decoration: none;
+	}
+	& .bible-original-content[hidden] { display: none; }
+	& .bible-original-content { padding-right: 3.5rem; }
+	& .bible-original-close {
+		position: absolute;
+		top: .25rem;
+		right: .25rem;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 44px;
+		height: 44px;
+		padding: 0;
+		border: 0;
+		border-radius: .25rem;
+		background: transparent;
+		color: var(--labelColor);
+		font: normal 1.75rem/1 sans-serif;
+		cursor: pointer;
+	}
+	& .bible-original-close:hover { 
+		background: var(--activeBtnBg);
+	}
+	& .bible-original-close:focus-visible { 
+		outline: 2px solid #560219; 
+		outline-offset: -3px; 
+	}
+ }
+
+#app:not(.show_lexical-alignment) .bible-original-content {
+  display: none;
 }
 
-.bible-original:focus-visible { 
-	outline: 2px solid currentColor; 
-	outline-offset: 2px; 
-}
-.bible-original-content {
-  position: fixed;
-  z-index: 10000;
-  box-sizing: border-box;
-  width: max-content;
-  max-width: min(26rem, calc(100vw - 16px));
-  max-height: calc(100vh - 16px);
-  overflow: auto;
-  padding: .75rem 1rem;
-  border: 1px solid var(--inputBorder);
-	border-radius: .35rem;
-	background: var(--flatBgColor);
-	color: var(--brandTextColor);
-	box-shadow: 0 0 9px var(--shadowColor);
-  font: normal 1rem/1.5 Georgia, serif;
-  white-space: pre-line;
-  text-align: left;
-  text-decoration: none;
-}
-.bible-original-content[hidden] { display: none; }
-.bible-original-content { padding-right: 3.5rem; }
-.bible-original-close {
-  position: absolute;
-  top: .25rem;
-  right: .25rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: .25rem;
-	background: transparent;
-	color: var(--labelColor);
-  font: normal 1.75rem/1 sans-serif;
-  cursor: pointer;
-}
-.bible-original-close:hover { 
-	background: var(--activeBtnBg);
-}
-.bible-original-close:focus-visible { 
-	outline: 2px solid #560219; 
-	outline-offset: -3px; 
-}
+/* FOOTER */
 
 .license {
 	margin-top: 20px;
