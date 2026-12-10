@@ -1,4 +1,4 @@
-const CACHE = "bereia-v4";
+const CACHE = "bereia-v5";
 self.addEventListener("install", evt => {
   evt.waitUntil(
     caches.open(CACHE).then(cache => cache.addAll([
