@@ -159,8 +159,13 @@ def parse_source(
             continue
 
         if current_pericope is not None or current_paragraph:
+            location = f"Linha {line_number}"
+            if current_chapter is not None:
+                location += f", capitulo {current_chapter}"
+            if current_pericope is not None:
+                location += f", pericope {current_pericope.title!r}"
             raise ValueError(
-                f"Linha {line_number}: titulo encontrado dentro de uma pericope; "
+                f"{location}: titulo encontrado dentro de uma pericope; "
                 "separe as pericopes com uma linha contendo apenas '--'."
             )
         if pending_title is not None:

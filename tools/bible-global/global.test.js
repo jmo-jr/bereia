@@ -41,6 +41,27 @@ test('a fonte global funciona em vários capítulos sem arquivos de alinhamento'
   } finally { f.remove(); }
 });
 
+test('a fonte original continua correta ao alternar entre livros', () => {
+  const f = fixture();
+  try {
+    f.write('src/interlinear/nt/MT.json', [{
+      chapter: 1,
+      pericopes: [{ verses: [{ verse: 1, tokens: [{ lemma: 'λόγος' }] }] }],
+    }]);
+    const renderer = createGlobalRenderer({ root: f.root });
+    const john = renderer.transform(html(2));
+    const matthew = renderer.transform(
+      '<html><body><span class="verse" id="mt_1-1"><span class="verse-text">Palavra</span></span></body></html>',
+    );
+    const johnAgain = renderer.transform(html(2));
+
+    assert.match(john, /bible-original-content/);
+    assert.match(matthew, /bible-original-content/);
+    assert.equal(johnAgain, john);
+    assert.equal(renderer.report().totals.tooltips, 2);
+  } finally { f.remove(); }
+});
+
 test('expressões agrupam tokens e a comparação não ignora diacríticos de flexões', () => {
   const config = rules(); config.entries.nela = { groups: [['ἐν', 'αὐτῷ']] };
   config.entries['princípio'] = { forms: ['ἀρχή'] };
