@@ -21,6 +21,7 @@
 	--burgerColor: rgb(101 79 85);
 	--flatBgColor: white;
 	--toolBarBg: #fafafb;
+	--drawerBg: #f4f4f6;
 	--inputBg: #FEFEFE;
 	--inputBorder: #eeeeee;
 	--labelColor: #11162D;
@@ -30,6 +31,7 @@
 	--titleColor: #051E3C;
 	--redLetter: #e60000;
 	--footerColor: #777;
+	--switchColor: #0275ff;
 	--shadowColor: rgba(0, 0, 0, .1);
 }
 
@@ -44,6 +46,7 @@
 	--burgerColor: #DFE6EC;
 	--flatBgColor: #151C24;
 	--toolBarBg: #0F141A;
+	--drawerBg: #0F141A;
 	--inputBg: #232E36;
 	--inputBorder: #232E36;
 	--labelColor: #E0E3E7;
@@ -53,6 +56,7 @@
 	--titleColor: #F9F9F9;
 	--redLetter: #d24b4b;
 	--footerColor: #777;
+	--switchColor: #28538d;
 	--shadowColor: rgba(255, 255, 255, .1);
 }
 
@@ -193,6 +197,18 @@ button { cursor: pointer; }
       font-size: 15px;
     }
   }
+}
+
+.theme-icon {
+	width: 16px;
+	height: 16px;
+	margin-left: 28px !important;
+	background: url('/img/light.svg') no-repeat center / cover;
+	opacity: 0.5;
+
+	[data-theme="dark"] & {
+		background: url('/img/dark.svg') no-repeat center / cover;
+	}
 }
 
 #toggleMenu {
@@ -605,7 +621,7 @@ button.large {
   & h2 {
     /* margin-top: 32px; */
     padding: 8px 12px;
-    background: #efefef;
+    background: var(--inputBorder);
     border-radius: 4px;
   }
 
@@ -1406,7 +1422,7 @@ aside.side-drawer {
 	margin: 0;
 	padding: 0;
 	background: var(--inputBg);
-	border: solid 1px var(--borderColor);
+	border: solid 1px var(--inputBorder);
 	border-radius: 16px;
 	font-family: var(--sans-font);
 	overflow-y: hidden;
@@ -1424,8 +1440,8 @@ aside.side-drawer {
 
 	& header {
 		padding: 24px;
-		background-color: #f9f9f9;
-		border-bottom: solid 1px var(--borderColor);
+		background-color: var(--drawerBg);
+		border-bottom: solid 1px var(--inputBorder);
 	}
 
 	& .close-drawer {
