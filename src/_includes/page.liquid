@@ -150,12 +150,38 @@ title: Bíblia BEREIA
     var page = document.getElementById("app");
 		
 		function toggleOption(checkbox, classe) {
-      page.classList.toggle(classe, !checkbox.checked);
-    }
+			const hidden = !checkbox.checked;
+			page.classList.toggle(classe, hidden);
+			localStorage.setItem(classe, String(hidden));
+		}
 
 		function toggleLexicalAlignment(checkbox, classe) {
-      page.classList.toggle(classe, checkbox.checked);
-    }
+			page.classList.toggle(classe, checkbox.checked);
+			localStorage.setItem(classe, String(checkbox.checked));
+		}
+
+		const options = [
+			["jesusWords", "no_redletter", false],
+			["greenLocals", "no_greenplaces", false],
+			["bluePersons", "no_bluecharacters", false],
+			["lexAlign", "show_lexical-alignment", true],
+			["strongBt", "no_strongs", false],
+			["translitBt", "no_translit", false],
+			["greekBt", "no_greek", false],
+			["gramBt", "no_grammar", false]
+		];
+
+		for (const [id, className, checkedWhenClassActive] of options) {
+			const checkbox = document.getElementById(id);
+			const saved = localStorage.getItem(className);
+
+			// Sem preferência salva, mantém o valor padrão do HTML.
+			if (!checkbox || saved === null) continue;
+
+			const classActive = saved === "true";
+			page.classList.toggle(className, classActive);
+			checkbox.checked = checkedWhenClassActive ? classActive : !classActive;
+		}
 		
 		function toggleMenu(nav, toggleBtn) {
 			if (!toggleBtn || !nav) return;
@@ -233,11 +259,11 @@ title: Bíblia BEREIA
 			initPagefind("#search-modal");
 		});
 	</script>
-	<script>
+	{% comment %} <script>
 		const tema = checkbox.checked ? 'dark' : 'light';
 		document.documentElement.dataset.theme = tema;
 		localStorage.setItem('bereia-theme', tema);
-	</script>
+	</script> {% endcomment %}
 	{% if bee %}
 	{% render 'notes' %}
 	{% endif %}
