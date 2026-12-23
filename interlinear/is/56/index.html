@@ -2256,12 +2256,12 @@
 												class="strongs tooltip"
 												href="https://theancientbible-org.translate.goog/word/g0686/?_x_tr_sl=en&_x_tr_tl=pt&_x_tr_hl=pt-BR&_x_tr_pto=wapp" 
 												target="_blank" 
-												title="G686: então"
+												title="G686: então, afinal, portanto"
 												data-strong="G686"
 											>686</a>
 											
 											<span class="translit">ara</span>
-											<span class="greek tooltip" title="então | Ocorrências: 43">ἄρα</span>
+											<span class="greek tooltip" title="então, afinal, portanto | Ocorrências: 43">ἄρα</span>
 											<span class="translate">então</span>
 											<small class="refs tooltip" title="Partícula">Prtcl</small>
 										</span>
@@ -5431,6 +5431,12 @@
 
 		function toggleLexicalAlignment(checkbox, classe) {
 			page.classList.toggle(classe, checkbox.checked);
+			document.body.classList.toggle(classe, checkbox.checked);
+
+			$('.tooltip:not(.ref)').tooltipster(
+				checkbox.checked ? 'disable' : 'enable'
+			);
+
 			localStorage.setItem(classe, String(checkbox.checked));
 		}
 
@@ -5450,11 +5456,22 @@
 			const saved = localStorage.getItem(className);
 
 			// Sem preferência salva, mantém o valor padrão do HTML.
-			if (!checkbox || saved === null) continue;
+			if (!checkbox || saved === null) {
+					document.body.classList.toggle(
+							className,
+							page.classList.contains(className)
+					);
+					continue;
+			}
 
 			const classActive = saved === "true";
+
 			page.classList.toggle(className, classActive);
-			checkbox.checked = checkedWhenClassActive ? classActive : !classActive;
+			document.body.classList.toggle(className, classActive);
+
+			checkbox.checked = checkedWhenClassActive
+					? classActive
+					: !classActive;
 		}
 		
 		function toggleMenu(nav, toggleBtn) {

@@ -1341,7 +1341,7 @@ G5101: quem?, qual?, o que?</span></span></span>, <span class="bible-original" t
 Possibilidade 1
 &#x1F04;&#x3C1;&#x3B1; (ara)
 Part&#xED;cula
-G686: ent&#xE3;o
+G686: ent&#xE3;o, afinal, portanto
 
 Possibilidade 2
 &#x39A;&#x3B1;&#x1F76; (kai)
@@ -3509,6 +3509,12 @@ G846: ele, ela; ele pr&#xF3;prio, ela pr&#xF3;pria </span></span></span> boca&#x
 
 		function toggleLexicalAlignment(checkbox, classe) {
 			page.classList.toggle(classe, checkbox.checked);
+			document.body.classList.toggle(classe, checkbox.checked);
+
+			$('.tooltip:not(.ref)').tooltipster(
+				checkbox.checked ? 'disable' : 'enable'
+			);
+
 			localStorage.setItem(classe, String(checkbox.checked));
 		}
 
@@ -3528,11 +3534,22 @@ G846: ele, ela; ele pr&#xF3;prio, ela pr&#xF3;pria </span></span></span> boca&#x
 			const saved = localStorage.getItem(className);
 
 			// Sem preferência salva, mantém o valor padrão do HTML.
-			if (!checkbox || saved === null) continue;
+			if (!checkbox || saved === null) {
+					document.body.classList.toggle(
+							className,
+							page.classList.contains(className)
+					);
+					continue;
+			}
 
 			const classActive = saved === "true";
+
 			page.classList.toggle(className, classActive);
-			checkbox.checked = checkedWhenClassActive ? classActive : !classActive;
+			document.body.classList.toggle(className, classActive);
+
+			checkbox.checked = checkedWhenClassActive
+					? classActive
+					: !classActive;
 		}
 		
 		function toggleMenu(nav, toggleBtn) {

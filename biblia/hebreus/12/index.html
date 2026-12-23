@@ -882,7 +882,7 @@ G3353: participante, compartilhador, parceiro</span></span></span>, <span class=
 Possibilidade 1
 &#x1F04;&#x3C1;&#x3B1; (ara)
 Part&#xED;cula
-G686: ent&#xE3;o
+G686: ent&#xE3;o, afinal, portanto
 
 Possibilidade 2
 &#x3B4;&#x1F72; (de)
@@ -1591,6 +1591,12 @@ G4442: fogo</span></span></span> consumidor.</span></span></p></div>
 
 		function toggleLexicalAlignment(checkbox, classe) {
 			page.classList.toggle(classe, checkbox.checked);
+			document.body.classList.toggle(classe, checkbox.checked);
+
+			$('.tooltip:not(.ref)').tooltipster(
+				checkbox.checked ? 'disable' : 'enable'
+			);
+
 			localStorage.setItem(classe, String(checkbox.checked));
 		}
 
@@ -1610,11 +1616,22 @@ G4442: fogo</span></span></span> consumidor.</span></span></p></div>
 			const saved = localStorage.getItem(className);
 
 			// Sem preferência salva, mantém o valor padrão do HTML.
-			if (!checkbox || saved === null) continue;
+			if (!checkbox || saved === null) {
+					document.body.classList.toggle(
+							className,
+							page.classList.contains(className)
+					);
+					continue;
+			}
 
 			const classActive = saved === "true";
+
 			page.classList.toggle(className, classActive);
-			checkbox.checked = checkedWhenClassActive ? classActive : !classActive;
+			document.body.classList.toggle(className, classActive);
+
+			checkbox.checked = checkedWhenClassActive
+					? classActive
+					: !classActive;
 		}
 		
 		function toggleMenu(nav, toggleBtn) {

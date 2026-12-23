@@ -673,7 +673,7 @@ G3004: dizer, falar, afirmar, declarar; (pass/m&#xE9;d) ser chamado, receber um 
 Possibilidade 1
 &#x1F04;&#x3C1;&#x3B1; (ara)
 Part&#xED;cula
-G686: ent&#xE3;o
+G686: ent&#xE3;o, afinal, portanto
 
 Possibilidade 2
 &#x3B4;&#x1F72; (de)
@@ -3642,6 +3642,12 @@ G2837: dormir, adormecer, morrer</span></span></span>.</span></span></p></div>
 
 		function toggleLexicalAlignment(checkbox, classe) {
 			page.classList.toggle(classe, checkbox.checked);
+			document.body.classList.toggle(classe, checkbox.checked);
+
+			$('.tooltip:not(.ref)').tooltipster(
+				checkbox.checked ? 'disable' : 'enable'
+			);
+
 			localStorage.setItem(classe, String(checkbox.checked));
 		}
 
@@ -3661,11 +3667,22 @@ G2837: dormir, adormecer, morrer</span></span></span>.</span></span></p></div>
 			const saved = localStorage.getItem(className);
 
 			// Sem preferência salva, mantém o valor padrão do HTML.
-			if (!checkbox || saved === null) continue;
+			if (!checkbox || saved === null) {
+					document.body.classList.toggle(
+							className,
+							page.classList.contains(className)
+					);
+					continue;
+			}
 
 			const classActive = saved === "true";
+
 			page.classList.toggle(className, classActive);
-			checkbox.checked = checkedWhenClassActive ? classActive : !classActive;
+			document.body.classList.toggle(className, classActive);
+
+			checkbox.checked = checkedWhenClassActive
+					? classActive
+					: !classActive;
 		}
 		
 		function toggleMenu(nav, toggleBtn) {

@@ -1152,6 +1152,12 @@ G281: am&#xE9;m, verdadeiramente</span></span></span>.</span></span></p></div>
 
 		function toggleLexicalAlignment(checkbox, classe) {
 			page.classList.toggle(classe, checkbox.checked);
+			document.body.classList.toggle(classe, checkbox.checked);
+
+			$('.tooltip:not(.ref)').tooltipster(
+				checkbox.checked ? 'disable' : 'enable'
+			);
+
 			localStorage.setItem(classe, String(checkbox.checked));
 		}
 
@@ -1171,11 +1177,22 @@ G281: am&#xE9;m, verdadeiramente</span></span></span>.</span></span></p></div>
 			const saved = localStorage.getItem(className);
 
 			// Sem preferência salva, mantém o valor padrão do HTML.
-			if (!checkbox || saved === null) continue;
+			if (!checkbox || saved === null) {
+					document.body.classList.toggle(
+							className,
+							page.classList.contains(className)
+					);
+					continue;
+			}
 
 			const classActive = saved === "true";
+
 			page.classList.toggle(className, classActive);
-			checkbox.checked = checkedWhenClassActive ? classActive : !classActive;
+			document.body.classList.toggle(className, classActive);
+
+			checkbox.checked = checkedWhenClassActive
+					? classActive
+					: !classActive;
 		}
 		
 		function toggleMenu(nav, toggleBtn) {

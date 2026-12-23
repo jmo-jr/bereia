@@ -1358,9 +1358,7 @@ G5100: algum, algu&#xE9;m, algo</span></span></span> ato <span class="bible-orig
 Artigo - Genitivo Masculino Singular
 G3588: o, a, os, as</span></span></span> vilania <span class="bible-original" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="global-original-at-18-14-13-p12">mau<span id="global-original-at-18-14-13-p12" class="bible-original-content" role="dialog" aria-label="Dados do termo original" data-pagefind-ignore hidden><button type="button" class="bible-original-close" aria-label="Fechar dados do termo original">&#xD7;</button><span class="bible-original-details">&#x3C0;&#x3BF;&#x3BD;&#x3B7;&#x3C1;&#x3CC;&#x3BD; (pon&#x113;ron)
 Adjetivo - Acusativo Neutro Singular
-G4190: mau, maligno, perverso, malicioso</span></span></span>, <span class="bible-original" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="global-original-at-18-14-14-p13">&#xF3;<span id="global-original-at-18-14-14-p13" class="bible-original-content" role="dialog" aria-label="Dados do termo original" data-pagefind-ignore hidden><button type="button" class="bible-original-close" aria-label="Fechar dados do termo original">&#xD7;</button><span class="bible-original-details">&#x1F66;  (&#x14D;)
-Interjei&#xE7;&#xE3;o
-G5599: &#xF3;!, oh!</span></span></span> <span class="bible-original" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="global-original-at-18-14-15-p14">judeus<span id="global-original-at-18-14-15-p14" class="bible-original-content" role="dialog" aria-label="Dados do termo original" data-pagefind-ignore hidden><button type="button" class="bible-original-close" aria-label="Fechar dados do termo original">&#xD7;</button><span class="bible-original-details">Alternativas lexicais presentes no vers&#xED;culo:
+G4190: mau, maligno, perverso, malicioso</span></span></span>, &#xF3; <span class="bible-original" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="global-original-at-18-14-14-p13">judeus<span id="global-original-at-18-14-14-p13" class="bible-original-content" role="dialog" aria-label="Dados do termo original" data-pagefind-ignore hidden><button type="button" class="bible-original-close" aria-label="Fechar dados do termo original">&#xD7;</button><span class="bible-original-details">Alternativas lexicais presentes no vers&#xED;culo:
 
 Possibilidade 1
 &#x1F38;&#x3BF;&#x3C5;&#x3B4;&#x3B1;&#x3AF;&#x3BF;&#x3C5;&#x3C2; (Ioudaious)
@@ -1369,7 +1367,7 @@ G2453: judeu, judaico, juda&#xED;ta
 
 Possibilidade 2
 &#x1F38;&#x3BF;&#x3C5;&#x3B4;&#x3B1;&#x1FD6;&#x3BF;&#x3B9;
-Dados desta flex&#xE3;o n&#xE3;o dispon&#xED;veis no dicion&#xE1;rio.</span></span></span>, <span class="bible-original" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="global-original-at-18-14-16-p15">com<span id="global-original-at-18-14-16-p15" class="bible-original-content" role="dialog" aria-label="Dados do termo original" data-pagefind-ignore hidden><button type="button" class="bible-original-close" aria-label="Fechar dados do termo original">&#xD7;</button><span class="bible-original-details">&#x3C0;&#x3C1;&#x1F78;&#x3C2; (pros)
+Dados desta flex&#xE3;o n&#xE3;o dispon&#xED;veis no dicion&#xE1;rio.</span></span></span>, <span class="bible-original" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="global-original-at-18-14-15-p14">com<span id="global-original-at-18-14-15-p14" class="bible-original-content" role="dialog" aria-label="Dados do termo original" data-pagefind-ignore hidden><button type="button" class="bible-original-close" aria-label="Fechar dados do termo original">&#xD7;</button><span class="bible-original-details">&#x3C0;&#x3C1;&#x1F78;&#x3C2; (pros)
 Preposi&#xE7;&#xE3;o
 G4314: para, em dire&#xE7;&#xE3;o a; (gen) o lado de, relativo a; (dat) ao lado de, pr&#xF3;ximo a</span></span></span> raz&#xE3;o eu suportaria voc&#xEA;s;</span></span>
 <span id="at_18-15" class="verse"><span class="verse-number">15</span><span class="verse-text "><span class="bible-original" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="global-original-at-18-15-1-p0">mas<span id="global-original-at-18-15-1-p0" class="bible-original-content" role="dialog" aria-label="Dados do termo original" data-pagefind-ignore hidden><button type="button" class="bible-original-close" aria-label="Fechar dados do termo original">&#xD7;</button><span class="bible-original-details">Alternativas lexicais presentes no vers&#xED;culo:
@@ -2128,6 +2126,12 @@ G5547: Cristo, i.e. ungido, o Messias</span></span></span>.</span></span></p></d
 
 		function toggleLexicalAlignment(checkbox, classe) {
 			page.classList.toggle(classe, checkbox.checked);
+			document.body.classList.toggle(classe, checkbox.checked);
+
+			$('.tooltip:not(.ref)').tooltipster(
+				checkbox.checked ? 'disable' : 'enable'
+			);
+
 			localStorage.setItem(classe, String(checkbox.checked));
 		}
 
@@ -2147,11 +2151,22 @@ G5547: Cristo, i.e. ungido, o Messias</span></span></span>.</span></span></p></d
 			const saved = localStorage.getItem(className);
 
 			// Sem preferência salva, mantém o valor padrão do HTML.
-			if (!checkbox || saved === null) continue;
+			if (!checkbox || saved === null) {
+					document.body.classList.toggle(
+							className,
+							page.classList.contains(className)
+					);
+					continue;
+			}
 
 			const classActive = saved === "true";
+
 			page.classList.toggle(className, classActive);
-			checkbox.checked = checkedWhenClassActive ? classActive : !classActive;
+			document.body.classList.toggle(className, classActive);
+
+			checkbox.checked = checkedWhenClassActive
+					? classActive
+					: !classActive;
 		}
 		
 		function toggleMenu(nav, toggleBtn) {

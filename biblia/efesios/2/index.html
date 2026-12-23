@@ -1137,11 +1137,16 @@ G4151: vento, sopro (de ar), o esp&#xED;rito (humano ou n&#xE3;o), o ser interio
 <span id="ef_2-19" class="verse"><span class="verse-number">19</span><span class="verse-text "><span class="bible-original" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="global-original-ef-2-19-1-p0">Portanto<span id="global-original-ef-2-19-1-p0" class="bible-original-content" role="dialog" aria-label="Dados do termo original" data-pagefind-ignore hidden><button type="button" class="bible-original-close" aria-label="Fechar dados do termo original">&#xD7;</button><span class="bible-original-details">Alternativas lexicais presentes no vers&#xED;culo:
 
 Possibilidade 1
+&#x1F0C;&#x3C1;&#x3B1; (ara)
+Part&#xED;cula
+G686: ent&#xE3;o, afinal, portanto
+
+Possibilidade 2
 &#x3BA;&#x3B1;&#x1F76; (kai)
 Conjun&#xE7;&#xE3;o
 G2532: e, tamb&#xE9;m, mesmo, ent&#xE3;o, etc.; frequentemente usado em conex&#xE3;o (ou composi&#xE7;&#xE3;o) com outras part&#xED;culas ou pequenas palavras
 
-Possibilidade 2
+Possibilidade 3
 &#x3BF;&#x1F56;&#x3BD; (oun)
 Conjun&#xE7;&#xE3;o
 G3767: portanto, assim, consequentemente</span></span></span>, voc&#xEA;s <span class="bible-original" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="global-original-ef-2-19-2-p1">j&#xE1; n&#xE3;o<span id="global-original-ef-2-19-2-p1" class="bible-original-content" role="dialog" aria-label="Dados do termo original" data-pagefind-ignore hidden><button type="button" class="bible-original-close" aria-label="Fechar dados do termo original">&#xD7;</button><span class="bible-original-details">&#x3BF;&#x1F50;&#x3BA;&#x3AD;&#x3C4;&#x3B9; (ouketi)
@@ -1269,6 +1274,12 @@ G4151: vento, sopro (de ar), o esp&#xED;rito (humano ou n&#xE3;o), o ser interio
 
 		function toggleLexicalAlignment(checkbox, classe) {
 			page.classList.toggle(classe, checkbox.checked);
+			document.body.classList.toggle(classe, checkbox.checked);
+
+			$('.tooltip:not(.ref)').tooltipster(
+				checkbox.checked ? 'disable' : 'enable'
+			);
+
 			localStorage.setItem(classe, String(checkbox.checked));
 		}
 
@@ -1288,11 +1299,22 @@ G4151: vento, sopro (de ar), o esp&#xED;rito (humano ou n&#xE3;o), o ser interio
 			const saved = localStorage.getItem(className);
 
 			// Sem preferência salva, mantém o valor padrão do HTML.
-			if (!checkbox || saved === null) continue;
+			if (!checkbox || saved === null) {
+					document.body.classList.toggle(
+							className,
+							page.classList.contains(className)
+					);
+					continue;
+			}
 
 			const classActive = saved === "true";
+
 			page.classList.toggle(className, classActive);
-			checkbox.checked = checkedWhenClassActive ? classActive : !classActive;
+			document.body.classList.toggle(className, classActive);
+
+			checkbox.checked = checkedWhenClassActive
+					? classActive
+					: !classActive;
 		}
 		
 		function toggleMenu(nav, toggleBtn) {

@@ -46,7 +46,7 @@
 
   --brandColor: #560219;
   --brandNameColor: var(--brandTextColor);
-  --brandTextColor: #f08f94;
+  --brandTextColor: #cd4b52;
   --textColor: rgba(255, 255, 255, 0.85);
   --greyText: #aeb5c1;
   --burgerColor: #dfe6ec;
@@ -61,7 +61,7 @@
   --activeBtnBg: #28538d;
   --linkColor: #59cdf5;
   --titleColor: #f9f9f9;
-  --redLetter: #d24b4b;
+  --redLetter: #d95e5e;
   --footerColor: #777;
   --switchColor: #28538d;
   --personColor: #799df5;
@@ -1660,7 +1660,12 @@ aside.side-drawer {
  * Alinhamento Lexical: Original grego no texto da Bíblia
  */
 .show_lexical-alignment {
+  & .verse-text span.tooltip {
+    border-bottom: none !important;
+  }
+
   & .bible-original {
+    border-bottom: double 2px var(--linkColor);
     cursor: help;
   }
 
@@ -1749,4 +1754,13 @@ aside.side-drawer {
   & p {
     margin-top: 8px;
   }
+}
+
+/* Alinhamento lexical dentro dos tooltips Tooltipster */
+.tooltip-lexical-content {
+  display: none;
+}
+
+body.show_lexical-alignment .tooltip-lexical-content {
+  display: block;
 }
