@@ -3,7 +3,7 @@ const path = require('node:path');
 const { parseDocument } = require('htmlparser2');
 const { findAll, getOuterHTML } = require('domutils');
 const { load, findMatches, canonicalGreek, ROOT } = require('./bible-global-lexicon');
-const { words, normalizePortuguese } = require('./bible-lexical-text');
+const { words, normalizePortuguese, looseGreek } = require('./bible-lexical-text');
 const { loadExceptions, resolveExceptions } = require('./bible-exceptions');
 const escape = value => String(value).replace(/[&<>"']/gu, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const hasClass = (node, name) => node.attribs?.class?.split(/\s+/u).includes(name);
@@ -30,7 +30,7 @@ function createGlobalRenderer({ root = ROOT, lexicon = load(root), exceptions = 
 							if (!chapterVerses.has(verseNumber)) {
 								chapterVerses.set(
 									verseNumber,
-									sourceVerse.tokens.map(token => token.lemma),
+									sourceVerse.tokens.map(token => String(token.lemma || '').trim()),
 								);
 							}
 						}
@@ -42,9 +42,12 @@ function createGlobalRenderer({ root = ROOT, lexicon = load(root), exceptions = 
 		return cachedVerses.get(chapter)?.get(verse);
 	}
 	function dataFor(candidate, index) {
-		// Candidate keys are exact dictionary references; never choose the first
-		// analysis of a homograph that was not explicitly selected.
-		return lexicon.dictionary[candidate.dictionaryForms[index]];
+		// Exact keys first. A reviewed exception may differ only in diacritics;
+		// accept that fallback only when it identifies one dictionary entry.
+		const key = candidate.dictionaryForms[index];
+		if (lexicon.dictionary[key]) return lexicon.dictionary[key];
+		const matches = Object.entries(lexicon.dictionary).filter(([form]) => looseGreek(form) === looseGreek(key));
+		return matches.length === 1 ? matches[0][1] : undefined;
 	}
 	function details(candidate, counter) {
 		return candidate.forms.map((form, index) => {
@@ -53,7 +56,7 @@ function createGlobalRenderer({ root = ROOT, lexicon = load(root), exceptions = 
 				counter.missingMetadata++;
 				return form + '\nDados desta flexão não disponíveis no dicionário.';
 			}
-			return [form + (entry.transliteracao ? ` (${entry.transliteracao})` : ''), entry.morfologia || 'Análise não disponível', entry.verbete || (entry.strongs ? `G${entry.strongs}` : '')].filter(Boolean).join('\n');
+			return [form + (entry.transliteracao ? ` (${entry.transliteracao})` : ''), candidate.analysis?.[index] || entry.morfologia || 'Análise não disponível', entry.verbete || (entry.strongs ? `G${entry.strongs}` : '')].filter(Boolean).join('\n');
 		}).join('\n\n');
 	}
 	function replaceText(node, nodes) {
