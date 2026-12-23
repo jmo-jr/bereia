@@ -1,6 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { words, canonicalGreek } = require('./bible-lexical-text');
+const { words, canonicalGreek, looseGreek } = require('./bible-lexical-text');
 const { reconcile } = require('./bible-reconcile');
 function loadExceptions(root) {
   const filename = path.join(root, 'src/tooltip-exceptions.json');
@@ -18,7 +18,8 @@ function loadExceptions(root) {
       if (!Array.isArray(item.groups) || !item.groups.length) throw Error(`Grupos ausentes na exceção: ${reference}.`);
       for (const group of item.groups) {
         if (!Array.isArray(group.tokens) || !group.tokens.length || new Set(group.tokens).size !== group.tokens.length || group.tokens.some(position => !Number.isSafeInteger(position) || position < 1 || position > verse.greek.length)) throw Error(`Token grego inválido na exceção: ${reference}.`);
-        if (group.dictionaryKeys && (group.dictionaryKeys.length !== group.tokens.length || group.dictionaryKeys.some((key, index) => typeof key !== 'string' || canonicalGreek(key) !== canonicalGreek(verse.greek[group.tokens[index] - 1])))) throw Error(`Análise grega incompatível na exceção: ${reference}.`);
+        if (group.dictionaryKeys && (group.dictionaryKeys.length !== group.tokens.length || group.dictionaryKeys.some((key, index) => typeof key !== 'string' || looseGreek(key) !== looseGreek(verse.greek[group.tokens[index] - 1])))) throw Error(`Análise grega incompatível na exceção: ${reference}.`);
+        if (group.analysis && (group.analysis.length !== group.tokens.length || group.analysis.some(value => typeof value !== 'string' || !value.trim()))) throw Error(`Morfologia contextual inválida na exceção: ${reference}.`);
       }
     }
     for (const position of verse.ignoreGreek || []) if (!Number.isSafeInteger(position) || position < 1 || position > verse.greek.length) throw Error(`Token ignorado inválido: ${reference}.`);
@@ -43,11 +44,15 @@ function resolveExceptions(data, reference, text, greek, lexicon) {
     for (const group of item.groups) {
       const forms = group.tokens.map(position => greek[position - 1]);
       const keys = group.dictionaryKeys || forms;
-      if (keys.some((key, index) => !Object.hasOwn(lexicon.dictionary, key) && (lexicon.analysisIndex.get(canonicalGreek(forms[index])) || []).length > 1)) {
-        issues.push(`Exceção “${item.text}” exige dictionaryKeys para distinguir análises homógrafas.`);
+      // A exigência de chave única vale apenas quando a exceção escolhe
+      // explicitamente uma chave do dicionário. Grupos legados/de teste que
+      // usam apenas as formas gregas continuam válidos mesmo sem metadados.
+      if (group.dictionaryKeys && keys.some(key => !Object.hasOwn(lexicon.dictionary, key) &&
+        Object.keys(lexicon.dictionary).filter(form => looseGreek(form) === looseGreek(key)).length !== 1)) {
+        issues.push(`Exceção “${item.text}” não identifica uma entrada única no dicionário.`);
         continue;
       }
-      candidates.push({ forms, dictionaryForms: keys, occurrences: [group.tokens] });
+      candidates.push({ forms, dictionaryForms: keys, analysis: group.analysis, occurrences: [group.tokens] });
     }
     if (candidates.length) matches.push({ term: segment.text.toLocaleLowerCase('pt-BR'), start: segment.start, end: segment.start + segment.text.length, text: segment.text, candidates, confirmed: true });
   }

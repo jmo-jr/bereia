@@ -4,7 +4,7 @@ const { buildIndex } = require('./bible-lexical-index');
 const { canonicalGreek, normalizePortuguese, words } = require('./bible-lexical-text');
 const analysisSignature = (key, dictionary) => { const entry = dictionary[key]; return entry ? JSON.stringify([entry.strongs || canonicalGreek(entry.lema || entry.grego || key), entry.strongs ? '' : entry.verbete || '', entry.morfologia || '', entry.abrev_morf || '']) : canonicalGreek(key); };
 const ROOT = path.resolve(__dirname, '../..');
-function resolve(dictionary, rules) {
+function resolve(dictionary, rules, manual = { version: 1, alignments: [] }, lemmas = {}) {
   if (rules.version !== 1 || !['alternatives', 'omit'].includes(rules.ambiguityPolicy) || !rules.entries || Array.isArray(rules.entries)) throw Error('Fonte global de tooltips inválida.');
   const index = buildIndex(dictionary, 'build');
   const terms = new Map(Object.entries(index.terms).map(([term, references]) => [term, {
@@ -21,6 +21,41 @@ function resolve(dictionary, rules) {
     const groups = [...new Map([...(extend ? previous?.groups || [] : []), ...(entry.groups || [])].map(group => [JSON.stringify(group), group])).values()];
     terms.set(term, { forms, groups, enabled: entry.enabled !== false, origin: entry.origin || 'fonte global', note: entry.note || '' });
   }
+  if (manual.version !== 1 || !Array.isArray(manual.alignments)) throw Error('Arquivo de alinhamentos manuais inválido.');
+  const strongsByLemma = new Map();
+  for (const [strong, lemma] of Object.entries(lemmas)) {
+    const canonical = canonicalGreek(String(lemma || '').trim());
+    if (!canonical) continue;
+    if (!strongsByLemma.has(canonical)) strongsByLemma.set(canonical, new Set());
+    strongsByLemma.get(canonical).add(String(strong));
+  }
+  const seenManual = new Set();
+  for (const alignment of manual.alignments) {
+    if (!alignment || typeof alignment !== 'object' || Array.isArray(alignment)) throw Error('Entrada de alinhamento manual inválida.');
+    const term = normalizePortuguese(alignment?.portuguese || '');
+    const lemma = String(alignment?.greekLemma || '').trim();
+    if (!term || term !== alignment.portuguese || !words(term).length) throw Error(`Termo português inválido no alinhamento manual: ${alignment?.portuguese}.`);
+    if (!lemma) throw Error(`Lema grego ausente no alinhamento manual: ${term}.`);
+    if (alignment.status !== 'approved') throw Error(`Status inválido no alinhamento manual de ${term}; esperado: approved.`);
+    const pairKey = `${term}\u0000${canonicalGreek(lemma)}`;
+    if (seenManual.has(pairKey)) throw Error(`Alinhamento manual duplicado: ${term} → ${lemma}.`);
+    seenManual.add(pairKey);
+    const strongs = strongsByLemma.get(canonicalGreek(lemma));
+    if (!strongs?.size) throw Error(`Lema não encontrado no dicionário lexical: ${lemma}.`);
+    const forms = Object.entries(dictionary)
+      .filter(([, entry]) => strongs.has(String(entry?.strongs ?? '')))
+      .map(([key]) => key);
+    if (!forms.length) throw Error(`Nenhuma forma flexionada encontrada para o lema: ${lemma}.`);
+    const previous = terms.get(term);
+    const merged = [...new Set([...(previous?.forms || []), ...forms])];
+    terms.set(term, {
+      forms: merged,
+      groups: previous?.groups || [],
+      enabled: previous?.enabled !== false,
+      origin: previous ? `${previous.origin || 'dicionário'} + alinhamento manual` : 'alinhamento manual',
+      note: alignment.note || previous?.note || '',
+    });
+  }
   const analysisIndex = new Map();
   for (const key of Object.keys(dictionary)) {
     const canonical = canonicalGreek(key);
@@ -34,7 +69,11 @@ function load(root = ROOT) {
   const rules = JSON.parse(fs.readFileSync(path.join(root, 'src/tooltip-relations.json'), 'utf8'));
   const lemmaFile = path.join(root, 'src/_data/nt/dict_lex_nt-lxx_greek-pt.json');
   const lemmas = fs.existsSync(lemmaFile) ? Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(lemmaFile, 'utf8'))).map(([strong, entry]) => [strong, entry.lema])) : {};
-  return { dictionary, rules, lemmas, ...resolve(dictionary, rules) };
+  const manualFile = path.join(root, 'src/lexical-alignments-manual.json');
+  const manual = fs.existsSync(manualFile)
+    ? JSON.parse(fs.readFileSync(manualFile, 'utf8'))
+    : { version: 1, alignments: [] };
+  return { dictionary, rules, lemmas, manual, ...resolve(dictionary, rules, manual, lemmas) };
 }
 function findMatches(text, greek, lexicon, excludedTokens = new Set(), protectedRanges = []) {
   const pt = words(text), supplied = [...text.matchAll(/\[[^\]]*\]/gu)].map(match => [match.index, match.index + match[0].length]);

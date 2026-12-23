@@ -47,7 +47,16 @@ test('piloto Mateus 8: Eleventy preserva os 34 versículos, marcações e gera a
     const summary = JSON.parse(fs.readFileSync(path.join(reports, 'bible-tooltip-summary.json'), 'utf8'));
     assert.equal(summary.totals.verses, 34);
     assert.ok(summary.totals.tooltips > 0);
-    assert.equal(summary.totals.contextConfirmedTokens, 0);
+    assert.equal(summary.totals.contextConfirmedTokens, 8);
+    for (const [verse, terms] of Object.entries({
+      10: ['seguiam', 'encontrei'], 21: ['me'], 22: ['Siga', 'me'],
+      26: ['são'], 30: ['estava'], 31: ['permita']
+    })) {
+      const node = findAll(item => item.attribs?.id === `mt_8-${verse}`, doc.children)[0];
+      const originalTerms = findAll(item => item.attribs?.class?.split(/\\s+/u).includes('bible-original'), [node]);
+      const marked = originalTerms.map(item => textContent(item).trim());
+      for (const term of terms) assert.ok(marked.includes(term), `Mt 8:${verse}: ${term}`);
+    }
     assert.ok(fs.existsSync(path.join(reports, 'bible-lexical-coverage.json')));
     assert.ok(fs.existsSync(path.join(reports, 'bible-lexical-ambiguities.json')));
     assert.ok(html.includes('/assets/js/bible-original.js'));
